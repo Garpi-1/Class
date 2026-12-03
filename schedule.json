@@ -1,0 +1,324 @@
+{
+  "class": "12D",
+  "timezone": "device-local",
+  "days": {
+    "1": [
+      {
+        "start": "11:15",
+        "end": "12:00",
+        "subject": "Prek · Group 1",
+        "room": "38",
+        "teacher": "Avdejeva"
+      },
+      {
+        "start": "12:25",
+        "end": "13:10",
+        "subject": "Sk",
+        "room": "210",
+        "teacher": "Avdejeva"
+      },
+      {
+        "start": "13:35",
+        "end": "14:20",
+        "subject": "Ektk · Group 1",
+        "room": "38",
+        "teacher": "Avdejeva"
+      },
+      {
+        "start": "13:35",
+        "end": "14:20",
+        "subject": "Ektk · Group 2",
+        "room": "21",
+        "teacher": "Kulakovskaja"
+      },
+      {
+        "start": "14:30",
+        "end": "15:15",
+        "subject": "Li · Poisid",
+        "room": "C1",
+        "teacher": "Tihomirov"
+      },
+      {
+        "start": "14:30",
+        "end": "15:15",
+        "subject": "Li · Tüdrukud",
+        "room": "21",
+        "teacher": "Issatsenko"
+      },
+      {
+        "start": "15:20",
+        "end": "16:05",
+        "subject": "Aj",
+        "room": "411",
+        "teacher": "Hindpere-Raudisk"
+      },
+      {
+        "start": "16:10",
+        "end": "16:55",
+        "subject": "Fü",
+        "room": "209",
+        "teacher": "Linntam"
+      }
+    ],
+    "2": [
+      {
+        "start": "08:15",
+        "end": "09:00",
+        "subject": "evB2",
+        "room": "38",
+        "teacher": "Avdejeva"
+      },
+      {
+        "start": "09:10",
+        "end": "09:55",
+        "subject": "Itaalia (valik) · iseseisev töö",
+        "room": "204",
+        "teacher": ""
+      },
+      {
+        "start": "10:05",
+        "end": "10:50",
+        "subject": "Itaalia (valik) · iseseisev töö",
+        "room": "204",
+        "teacher": ""
+      },
+      {
+        "start": "12:25",
+        "end": "13:10",
+        "subject": "Prl · I rühm",
+        "room": "400",
+        "teacher": "Naydenova"
+      },
+      {
+        "start": "12:25",
+        "end": "13:10",
+        "subject": "Prl · II rühm",
+        "room": "401",
+        "teacher": "Veiner"
+      },
+      {
+        "start": "13:35",
+        "end": "14:20",
+        "subject": "Üh",
+        "room": "411",
+        "teacher": "Hindpere-Raudisk"
+      },
+      {
+        "start": "14:30",
+        "end": "15:15",
+        "subject": "Üh",
+        "room": "411",
+        "teacher": "Hindpere-Raudisk"
+      },
+      {
+        "start": "15:20",
+        "end": "16:05",
+        "subject": "Ds",
+        "room": "401",
+        "teacher": "Veiner"
+      },
+      {
+        "start": "16:10",
+        "end": "16:55",
+        "subject": "Kirj",
+        "room": "212",
+        "teacher": "Zubovits"
+      },
+      {
+        "start": "17:00",
+        "end": "17:40",
+        "subject": "Karj",
+        "room": "31",
+        "teacher": "Talts"
+      }
+    ],
+    "3": [
+      {
+        "start": "09:10",
+        "end": "09:55",
+        "subject": "Ektk · Group 1",
+        "room": "38",
+        "teacher": "Avdejeva"
+      },
+      {
+        "start": "10:05",
+        "end": "10:50",
+        "subject": "Vk",
+        "room": "212",
+        "teacher": "Zubovits"
+      },
+      {
+        "start": "11:15",
+        "end": "12:00",
+        "subject": "Majandus",
+        "room": "301",
+        "teacher": "Luiska"
+      },
+      {
+        "start": "13:35",
+        "end": "14:20",
+        "subject": "Mat(k) · Matemaatika riigieksamiks ettevalmistus",
+        "room": "303",
+        "teacher": "Nikiforova"
+      },
+      {
+        "start": "14:30",
+        "end": "15:15",
+        "subject": "Ik · I rühm",
+        "room": "400",
+        "teacher": "Naydenova"
+      },
+      {
+        "start": "14:30",
+        "end": "15:15",
+        "subject": "Ik · II rühm",
+        "room": "401",
+        "teacher": "Veiner"
+      },
+      {
+        "start": "15:20",
+        "end": "16:05",
+        "subject": "Mat(k)",
+        "room": "303",
+        "teacher": "Nikiforova"
+      },
+      {
+        "start": "16:10",
+        "end": "16:55",
+        "subject": "Fü",
+        "room": "209",
+        "teacher": "Linntam"
+      }
+    ],
+    "4": [
+      {
+        "start": "08:15",
+        "end": "09:00",
+        "subject": "Mu · Muusika",
+        "room": "",
+        "teacher": "Selivanova"
+      },
+      {
+        "start": "09:10",
+        "end": "09:55",
+        "subject": "Sk",
+        "room": "210",
+        "teacher": "Maschenko"
+      },
+      {
+        "start": "10:05",
+        "end": "10:50",
+        "subject": "Raha",
+        "room": "411",
+        "teacher": "Luiska"
+      },
+      {
+        "start": "11:15",
+        "end": "12:00",
+        "subject": "I",
+        "room": "C1",
+        "teacher": "Tihomirov"
+      },
+      {
+        "start": "12:25",
+        "end": "13:10",
+        "subject": "Ektk · Group 1",
+        "room": "38",
+        "teacher": "Avdejeva"
+      },
+      {
+        "start": "12:25",
+        "end": "13:10",
+        "subject": "Ektk · Group 2",
+        "room": "21",
+        "teacher": "Kulakovskaja"
+      },
+      {
+        "start": "13:35",
+        "end": "14:20",
+        "subject": "Prl · II rühm",
+        "room": "401",
+        "teacher": "Veiner"
+      },
+      {
+        "start": "17:00",
+        "end": "17:40",
+        "subject": "An · Moodle",
+        "room": "Moodle",
+        "teacher": "Smagin"
+      },
+      {
+        "start": "17:45",
+        "end": "18:25",
+        "subject": "Gen · Moodle",
+        "room": "Moodle",
+        "teacher": "Smagin"
+      }
+    ],
+    "5": [
+      {
+        "start": "08:15",
+        "end": "09:00",
+        "subject": "Prek · Group 2",
+        "room": "21",
+        "teacher": "Kulakovskaja"
+      },
+      {
+        "start": "09:10",
+        "end": "09:55",
+        "subject": "Mat(k)",
+        "room": "303",
+        "teacher": "Nikiforova"
+      },
+      {
+        "start": "10:05",
+        "end": "10:50",
+        "subject": "Kirj",
+        "room": "212",
+        "teacher": "Zubovits"
+      },
+      {
+        "start": "11:15",
+        "end": "12:00",
+        "subject": "Vk",
+        "room": "212",
+        "teacher": "Zubovits"
+      },
+      {
+        "start": "12:25",
+        "end": "13:10",
+        "subject": "Õk",
+        "room": "38",
+        "teacher": "Avdejeva"
+      },
+      {
+        "start": "13:35",
+        "end": "14:20",
+        "subject": "Ekk",
+        "room": "38",
+        "teacher": "Avdejeva"
+      },
+      {
+        "start": "14:30",
+        "end": "15:15",
+        "subject": "Ektk · Group 2",
+        "room": "21",
+        "teacher": "Kulakovskaja"
+      },
+      {
+        "start": "15:20",
+        "end": "16:05",
+        "subject": "Aj",
+        "room": "411",
+        "teacher": "Hindpere-Raudisk"
+      },
+      {
+        "start": "16:10",
+        "end": "16:55",
+        "subject": "Prl · I rühm",
+        "room": "400",
+        "teacher": "Naydenova"
+      }
+    ]
+  }
+}
