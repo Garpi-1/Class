@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#172554">
+<meta name="theme-color" content="#c9ddf7">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="12D Расписание">
@@ -11,15 +11,38 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>12D · Расписание</title>
 <style>
-:root{color-scheme:light dark;--bg:#f4f6fb;--card:#fff;--ink:#172033;--muted:#667085;--accent:#3759d7;--line:#e6e9f1}
-@media(prefers-color-scheme:dark){:root{--bg:#10131a;--card:#1b202b;--ink:#f4f6fb;--muted:#aab2c2;--line:#303747}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-main{max-width:680px;margin:auto;padding:18px 14px 28px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.eyebrow{font-size:11px;letter-spacing:.13em;color:var(--muted);font-weight:700}.heading{font-size:26px;font-weight:800;margin:4px 0 0}.subtitle{font-size:13px;color:var(--muted);margin-top:5px}
-button{font:inherit;cursor:pointer}.clock{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}.today{border:0;border-radius:14px;background:var(--accent);color:white;padding:11px 14px;font-weight:700}
-.days{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:20px 0 14px}.day{border:1px solid var(--line);background:var(--card);border-radius:13px;padding:10px 0;color:var(--muted);font-weight:700}.day.active{background:var(--accent);border-color:var(--accent);color:white}.day small{display:block;font-size:10px;font-weight:500;margin-top:3px}
-.banner{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:15px;margin-bottom:12px}.bannerrow{display:flex;justify-content:space-between;align-items:center}.banner h2{font-size:18px;margin:0}.count{font-size:12px;color:var(--muted)}.live-label{font-size:13px;color:var(--muted);margin:10px 0 7px}.live-track{display:none}
-.lesson{display:flex;cursor:pointer;gap:12px;align-items:stretch;background:var(--card);border:1px solid var(--line);border-radius:16px;margin:9px 0;overflow:hidden}.time{width:62px;flex-shrink:0;padding:13px 8px;background:color-mix(in srgb,var(--accent) 10%,var(--card));font-size:12px;font-weight:750;text-align:center;line-height:1.55}.details{flex:1;min-width:0;padding:12px 0}.name{font-size:15px;font-weight:750;line-height:1.3}.meta{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.4}.lesson.current{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}.lesson-progress{display:none;margin-top:9px}.lesson-progress-label{font-size:11px;color:var(--accent);font-weight:700;margin-bottom:5px}.track{height:7px;background:var(--line);border-radius:99px;overflow:hidden}.fill{height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .5s linear}.undo:disabled{opacity:.45;cursor:default}
-.empty{padding:30px 18px;text-align:center;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:16px}.actions{display:flex;gap:8px;margin-top:18px}.secondary{flex:1;border:1px solid var(--line);border-radius:12px;padding:11px;background:var(--card);color:var(--ink);font-size:13px;font-weight:650}.note{font-size:11px;line-height:1.5;color:var(--muted);margin:15px 3px}.foot{font-size:10px;color:var(--muted);text-align:center;margin-top:22px}
+:root{color-scheme:light;--bg:#dbe8fb;--card:rgba(255,255,255,.52);--ink:#172b4d;--muted:#526985;--accent:#168cff;--line:rgba(255,255,255,.66);--orange:#ff8a13}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 18% 8%,rgba(255,255,255,.96),transparent 36%),radial-gradient(ellipse at 88% 26%,rgba(127,203,255,.55),transparent 32%),radial-gradient(ellipse at 18% 78%,rgba(198,180,255,.45),transparent 30%),linear-gradient(145deg,#d9e3fb,#b8d5f3 52%,#e5edff);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);background-attachment:fixed}
+main{max-width:760px;margin:auto;padding:20px 15px 34px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:8px 2px 18px}
+.eyebrow{font-size:11px;letter-spacing:.14em;color:#56769a;font-weight:800}
+.heading{font-size:28px;font-weight:850;margin:4px 0 0;letter-spacing:-.03em}
+.subtitle{font-size:14px;color:#425d7e;margin-top:4px}
+.clock{font-size:clamp(20px,5vw,29px);font-weight:850;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.03em;background:rgba(255,255,255,.44);border:1px solid rgba(255,255,255,.7);box-shadow:0 10px 28px rgba(63,103,158,.12),inset 0 1px 0 #fff;border-radius:20px;padding:13px 15px;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+button{font:inherit;cursor:pointer;transition:transform .15s ease,filter .15s ease}button:active{transform:scale(.97)}
+.today{grid-column:1/-1;justify-self:start;border:1px solid rgba(255,255,255,.8);border-radius:15px;background:rgba(255,255,255,.48);color:#176bc2;padding:10px 15px;font-weight:750;box-shadow:0 7px 20px rgba(60,102,158,.12);backdrop-filter:blur(14px)}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;margin:6px 0 14px}
+.day{min-width:0;border:1px solid rgba(255,255,255,.75);background:rgba(255,255,255,.4);border-radius:15px;padding:12px 0;color:#526b8b;font-weight:800;box-shadow:0 6px 18px rgba(65,105,159,.09),inset 0 1px 0 rgba(255,255,255,.8);backdrop-filter:blur(15px);-webkit-backdrop-filter:blur(15px)}
+.day.active{background:linear-gradient(145deg,#35d9ff,#1486ff);border-color:rgba(255,255,255,.75);color:white;box-shadow:0 8px 20px rgba(22,140,255,.28)}
+.day small{display:block;font-size:9px;font-weight:600;margin-top:3px}
+.banner{background:rgba(255,255,255,.48);border:1px solid rgba(255,255,255,.75);border-radius:24px;padding:17px 18px;margin-bottom:14px;box-shadow:0 12px 30px rgba(58,99,153,.12),inset 0 1px 0 rgba(255,255,255,.85);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+.bannerrow{display:flex;justify-content:space-between;align-items:center;gap:10px}.banner h2{font-size:19px;margin:0;font-weight:850}.count{font-size:12px;color:#4f6b8e;background:rgba(255,255,255,.48);padding:6px 10px;border-radius:99px}
+.live-label{font-size:13px;color:#4b6585;margin:10px 0 7px;font-weight:600}.live-track{display:none}
+.lesson{display:flex;cursor:pointer;gap:10px;align-items:stretch;background:rgba(255,255,255,.46);border:1px solid rgba(255,255,255,.78);border-radius:23px;margin:11px 0;overflow:hidden;box-shadow:0 10px 24px rgba(54,99,157,.12),inset 0 1px 0 rgba(255,255,255,.85);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);transition:box-shadow .2s,border-color .2s}
+.time{width:72px;flex-shrink:0;padding:14px 7px;background:rgba(255,255,255,.25);font-size:13px;font-weight:800;text-align:center;line-height:1.55;display:flex;flex-direction:column;justify-content:center}
+.details{flex:1;min-width:0;padding:14px 0}.name{font-size:17px;font-weight:850;line-height:1.3;letter-spacing:-.015em}.meta{font-size:12px;color:#4e6685;margin-top:6px;line-height:1.45}
+.lesson.current{border-color:rgba(255,144,31,.65);background:linear-gradient(135deg,rgba(255,244,231,.95),rgba(255,226,199,.82));box-shadow:0 10px 28px rgba(255,141,25,.2),inset 0 1px 0 #fff}
+.lesson.current .time{background:rgba(255,255,255,.28);color:#7a4a1b}.lesson.current .meta{color:#8b5a30}
+.lesson-progress{display:none;margin-top:9px}.lesson-progress-label{font-size:11px;color:#d8750b;font-weight:800;margin-bottom:5px}.track{height:8px;background:rgba(82,104,135,.16);border-radius:99px;overflow:hidden}.fill{height:100%;width:0;background:linear-gradient(90deg,#ffb13b,#ff850b);border-radius:99px;transition:width .5s linear}
+.undo:disabled{opacity:.42;cursor:default}
+.empty{padding:30px 18px;text-align:center;color:#536c8b;background:rgba(255,255,255,.45);border:1px solid rgba(255,255,255,.8);border-radius:22px;backdrop-filter:blur(18px)}
+.actions{display:flex;gap:9px;margin-top:18px}.secondary{flex:1;border:1px solid rgba(255,255,255,.8);border-radius:16px;padding:12px 10px;background:rgba(255,255,255,.48);color:#24466d;font-size:13px;font-weight:750;box-shadow:0 8px 18px rgba(60,100,155,.1);backdrop-filter:blur(15px)}
+.note{font-size:11px;line-height:1.5;color:#607895;margin:15px 3px}
+#editor input{font:inherit!important;box-shadow:inset 0 1px 4px rgba(51,94,151,.06)}
+#editor{scroll-margin:20px}
+@media(min-width:600px){main{padding:26px 22px 40px}.top{grid-template-columns:1fr auto auto}.today{grid-column:auto}.lesson{gap:14px}.time{width:82px}.details{padding:16px 0}.name{font-size:19px}}
+@media(max-width:370px){main{padding-left:10px;padding-right:10px}.days{gap:4px}.day{border-radius:12px;font-size:14px}.time{width:61px;font-size:11px}.details{padding:12px 0}.name{font-size:15px}.meta{font-size:11px}.clock{padding:11px 10px}}
 </style>
 </head>
 <body>
@@ -42,7 +65,7 @@ button{font:inherit;cursor:pointer}.clock{font-size:20px;font-weight:800;font-va
 <input id="lessonTeacher" placeholder="Учитель (необязательно)" style="padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)">
 <button class="today" id="saveLesson">Сохранить урок</button><button class="secondary" id="cancelEditor">Отмена</button>
 </div></div>
-<p class="note">Занятия переписаны со скриншота EduPage. В расписании есть занятия по группам; отображены обе группы. Время указано по колонкам на скриншоте.</p>
+
 
 </main>
 <script>
