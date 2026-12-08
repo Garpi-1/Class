@@ -45,8 +45,10 @@ def display_name(row, kind):
 
 
 def fetch_edupage(monday, sunday):
+    # EduPage's browser request uses the exact protocol field names
+    # "_args" and "__gsh" (not "args" / "gsh").
     payload = {
-        "args": [
+        "_args": [
             None,
             {
                 "year": monday.year,
@@ -60,7 +62,7 @@ def fetch_edupage(monday, sunday):
                 "log_module": "CurrentTTView",
             },
         ],
-        "gsh": "00000000",
+        "__gsh": "00000000",
     }
     headers = {
         "Content-Type": "application/json; charset=UTF-8",
