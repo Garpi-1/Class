@@ -82,6 +82,7 @@ def fetch_edupage(monday, sunday):
     raw_text = response.text.lstrip("\\ufeff\\r\\n\\t ")
     try:
         body = response.json()
+        print("EDUPAGE RAW JSON:", json.dumps(body, ensure_ascii=False)[:3000])
     except ValueError:
         preview = raw_text[:900].replace("\\n", " ").replace("\\r", " ")
         raise RuntimeError(
