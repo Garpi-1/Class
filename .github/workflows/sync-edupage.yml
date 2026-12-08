@@ -23,6 +23,19 @@ jobs:
       - name: Install dependencies
         run: python -m pip install --disable-pip-version-check requests
 
+      - name: Diagnose network
+        run: |
+          python - <<'PY'
+          import socket
+
+          for host in ["github.com", "mgm.edupage.org", "supabase.com"]:
+              try:
+                  socket.create_connection((host, 443), timeout=10).close()
+                  print(host, "OK")
+              except Exception as e:
+                  print(host, "FAILED:", repr(e))
+          PY
+
       - name: Fetch current week and update Supabase
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
