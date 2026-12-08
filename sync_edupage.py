@@ -71,17 +71,40 @@ def fetch_edupage(monday, sunday):
         "X-Requested-With": "XMLHttpRequest",
     }
     response = requests.post(EDUPAGE_URL, json=payload, headers=headers, timeout=30)
+    print("EduPage HTTP:", response.status_code)
+    print("EduPage Content-Type:", response.headers.get("Content-Type", "(missing)"))
     response.raise_for_status()
+
+    # Some EduPage installations return JSON wrapped in a JavaScript assignment
+    # or a different top-level object. Log a short, sanitized preview to identify it.
+    raw_text = response.text.lstrip("\\ufeff\\r\\n\\t ")
     try:
         body = response.json()
-    except ValueError as exc:
-        raise RuntimeError("EduPage did not return JSON; response may require a browser session.") from exc
+    except ValueError:
+        preview = raw_text[:900].replace("\\n", " ").replace("\\r", " ")
+        raise RuntimeError(
+            "EduPage response is not plain JSON. Response preview: " + preview
+        )
 
-    if not isinstance(body, dict) or not isinstance(body.get("r"), dict):
-        raise RuntimeError("Unexpected EduPage response format.")
-    if "ttitems" not in body["r"]:
-        raise RuntimeError("EduPage response has no ttitems; refusing to publish an empty schedule.")
-    return body["r"]["ttitems"]
+    if isinstance(body, dict) and isinstance(body.get("r"), dict):
+        result = body["r"]
+    elif isinstance(body, dict) and isinstance(body.get("data"), dict):
+        result = body["data"]
+    else:
+        keys = list(body.keys())[:30] if isinstance(body, dict) else type(body).__name__
+        preview = json.dumps(body, ensure_ascii=False)[:900] if isinstance(body, (dict, list)) else str(body)[:900]
+        raise RuntimeError(
+            f"Unexpected EduPage response structure. Top-level: {keys}. "
+            f"Preview: {preview}"
+        )
+
+    if "ttitems" not in result:
+        keys = list(result.keys())[:30]
+        preview = json.dumps(result, ensure_ascii=False)[:900]
+        raise RuntimeError(
+            f"EduPage response has no ttitems. Result keys: {keys}. Preview: {preview}"
+        )
+    return result["ttitems"]
 
 
 def convert(items, maps, monday, sunday):
