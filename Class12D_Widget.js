@@ -1,6 +1,7 @@
 
-// Class 12D — BLACK PRO COMPACT
-// No statistics — current lesson + upcoming lessons
+// CLASS 12D — BLACK PRO COMPACT
+// VERSION: NO-STATS-2026
+// Current lesson + upcoming lessons
 // Supabase + progress bar + status warning
 
 const SUPABASE_URL = "https://mcugdqnnxryusaxqfavi.supabase.co";
@@ -59,7 +60,7 @@ function convertLessons(raw) {
   .sort((a, b) => a.start.localeCompare(b.start));
 }
 
-// Compact current lesson card
+// CURRENT / NEXT LESSON CARD
 function mainCard(lesson, isCurrent, percent, remaining) {
   const card = widget.addStack();
   card.layoutVertically();
@@ -70,7 +71,6 @@ function mainCard(lesson, isCurrent, percent, remaining) {
   card.setPadding(5, 8, 5, 8);
   card.spacing = 2;
 
-  // Status and percentage
   const top = card.addStack();
   top.layoutHorizontally();
   top.centerAlignContent();
@@ -89,7 +89,6 @@ function mainCard(lesson, isCurrent, percent, remaining) {
     text(top, Math.floor(percent) + "%", 13, C.white, true);
   }
 
-  // Subject and remaining time
   const middle = card.addStack();
   middle.layoutHorizontally();
   middle.centerAlignContent();
@@ -102,7 +101,6 @@ function mainCard(lesson, isCurrent, percent, remaining) {
     text(middle, remaining + " мин. до конца", 9, C.muted, true);
   }
 
-  // Lesson details
   const meta = card.addStack();
   meta.layoutHorizontally();
   meta.centerAlignContent();
@@ -116,7 +114,6 @@ function mainCard(lesson, isCurrent, percent, remaining) {
     text(meta, "Каб. " + lesson.room, 8, C.muted);
   }
 
-  // Progress bar
   if (isCurrent) {
     card.addSpacer(2);
 
@@ -143,7 +140,7 @@ function mainCard(lesson, isCurrent, percent, remaining) {
   }
 }
 
-// Compact upcoming lesson row
+// UPCOMING LESSON ROW
 function lessonRow(lesson) {
   const row = widget.addStack();
   row.layoutHorizontally();
@@ -181,6 +178,7 @@ try {
   const req = new Request(DATA_URL);
   req.timeoutInterval = 20;
   req.method = "GET";
+
   req.headers = {
     "apikey": SUPABASE_PUBLIC_KEY,
     "Authorization": "Bearer " + SUPABASE_PUBLIC_KEY
