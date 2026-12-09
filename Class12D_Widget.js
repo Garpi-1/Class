@@ -1,7 +1,7 @@
 
 // Class 12D — Scriptable Widget
-// BLACK PRO — redesigned layout
-// Supabase + current lesson + progress + upcoming lessons
+// BLACK PRO — full redesign with daily statistics
+// Supabase + current lesson + progress + upcoming lessons + stats
 
 const SUPABASE_URL = "https://mcugdqnnxryusaxqfavi.supabase.co";
 const SUPABASE_PUBLIC_KEY = "sb_publishable_vY4gST4pc6IKXOXbAYQhgA_a3Y6VYls";
@@ -12,7 +12,7 @@ const DATA_URL =
 
 const widget = new ListWidget();
 widget.backgroundColor = new Color("#000000");
-widget.setPadding(12, 14, 12, 14);
+widget.setPadding(9, 12, 9, 12);
 widget.url = SITE_URL;
 widget.refreshAfterDate = new Date(Date.now() + 5 * 60 * 1000);
 
@@ -69,18 +69,17 @@ function dateLabel(d) {
   });
 }
 
-// Карточка текущего / следующего урока
+// MAIN LESSON CARD
 function mainCard(lesson, isCurrent, percent, remaining, isSmall) {
   const card = widget.addStack();
   card.layoutVertically();
   card.backgroundColor = new Color(C.panel);
-  card.cornerRadius = 17;
+  card.cornerRadius = 16;
   card.borderWidth = 1;
   card.borderColor = new Color("#484848");
-  card.setPadding(10, 12, 10, 12);
-  card.spacing = 5;
+  card.setPadding(8, 10, 8, 10);
+  card.spacing = 3;
 
-  // Верхняя строка
   const top = card.addStack();
   top.layoutHorizontally();
   top.centerAlignContent();
@@ -96,10 +95,9 @@ function mainCard(lesson, isCurrent, percent, remaining, isSmall) {
   top.addSpacer();
 
   if (isCurrent) {
-    text(top, Math.floor(percent) + "%", 17, C.white, true);
+    text(top, Math.floor(percent) + "%", 16, C.white, true);
   }
 
-  // Название предмета и время
   const middle = card.addStack();
   middle.layoutHorizontally();
   middle.centerAlignContent();
@@ -110,7 +108,7 @@ function mainCard(lesson, isCurrent, percent, remaining, isSmall) {
   text(
     subject,
     lesson.subject,
-    isSmall ? 19 : 23,
+    isSmall ? 18 : 22,
     C.white,
     true
   );
@@ -127,9 +125,9 @@ function mainCard(lesson, isCurrent, percent, remaining, isSmall) {
   );
 
   if (lesson.room) {
-    meta.addSpacer(6);
+    meta.addSpacer(5);
     text(meta, "·", 9, C.dim);
-    meta.addSpacer(6);
+    meta.addSpacer(5);
     text(meta, "Каб. " + lesson.room, 9, C.muted);
   }
 
@@ -151,7 +149,6 @@ function mainCard(lesson, isCurrent, percent, remaining, isSmall) {
     text(timeInfo, "до конца", 8, C.dim);
   }
 
-  // Прогресс-бар
   if (isCurrent) {
     const barWidth = isSmall ? 105 : 260;
     const filledWidth = Math.max(
@@ -179,35 +176,35 @@ function mainCard(lesson, isCurrent, percent, remaining, isSmall) {
   }
 }
 
-// Строка следующего урока
+// UPCOMING LESSON ROW
 function lessonRow(lesson, compact) {
   const row = widget.addStack();
   row.layoutHorizontally();
   row.centerAlignContent();
   row.backgroundColor = new Color(C.panel2);
-  row.cornerRadius = 11;
-  row.setPadding(6, 9, 6, 9);
+  row.cornerRadius = 10;
+  row.setPadding(5, 8, 5, 8);
 
   const time = row.addStack();
   time.backgroundColor = new Color("#292929");
-  time.cornerRadius = 8;
-  time.setPadding(4, 7, 4, 7);
+  time.cornerRadius = 7;
+  time.setPadding(3, 6, 3, 6);
 
-  text(time, lesson.start, 10, C.white, true);
+  text(time, lesson.start, 9, C.white, true);
 
-  row.addSpacer(9);
+  row.addSpacer(7);
 
   const marker = row.addStack();
-  marker.size = new Size(3, 19);
-  marker.backgroundColor = new Color("#FFFFFF");
+  marker.size = new Size(3, 17);
+  marker.backgroundColor = new Color(C.white);
   marker.cornerRadius = 2;
 
-  row.addSpacer(8);
+  row.addSpacer(7);
 
   text(
     row,
     lesson.subject,
-    compact ? 11 : 13,
+    compact ? 10 : 12,
     C.white,
     true
   );
@@ -215,14 +212,58 @@ function lessonRow(lesson, compact) {
   row.addSpacer();
 
   if (lesson.room) {
-    text(row, "Каб. " + lesson.room, 9, C.muted);
+    text(row, "Каб. " + lesson.room, 8, C.muted);
   }
+}
+
+// DAILY STATISTICS
+function addStats(total, completed, remaining) {
+  const panel = widget.addStack();
+  panel.layoutHorizontally();
+  panel.backgroundColor = new Color(C.panel);
+  panel.cornerRadius = 12;
+  panel.borderWidth = 1;
+  panel.borderColor = new Color("#303030");
+  panel.setPadding(7, 7, 7, 7);
+
+  function metric(label, value) {
+    const col = panel.addStack();
+    col.layoutVertically();
+    col.centerAlignContent();
+
+    text(col, label, 7, C.dim, true);
+    col.addSpacer(2);
+    text(col, value, 16, C.white, true);
+  }
+
+  metric("СЕГОДНЯ", total);
+
+  panel.addSpacer();
+
+  const divider1 = panel.addStack();
+  divider1.size = new Size(1, 25);
+  divider1.backgroundColor = new Color(C.line);
+
+  panel.addSpacer();
+
+  metric("ПРОЙДЕНО", completed);
+
+  panel.addSpacer();
+
+  const divider2 = panel.addStack();
+  divider2.size = new Size(1, 25);
+  divider2.backgroundColor = new Color(C.line);
+
+  panel.addSpacer();
+
+  metric("ОСТАЛОСЬ", remaining);
 }
 
 try {
   const req = new Request(DATA_URL);
   req.timeoutInterval = 20;
   req.method = "GET";
+
   req.headers = {
     "apikey": SUPABASE_PUBLIC_KEY,
     "Authorization": "Bearer " + SUPABASE_PUBLIC_KEY
@@ -264,7 +305,8 @@ try {
   const heading = header.addStack();
   heading.layoutVertically();
 
-  text(heading, "CLASS 12D", 12, C.white, true);
+  text(heading, "CLASS 12D", 11, C.white, true);
+
   text(
     heading,
     dateLabel(today).toUpperCase(),
@@ -281,12 +323,12 @@ try {
       hour: "2-digit",
       minute: "2-digit"
     }),
-    17,
+    16,
     C.white,
     true
   );
 
-  widget.addSpacer(8);
+  widget.addSpacer(6);
 
   // WARNING
   if (status === "Имеются изменения") {
@@ -296,7 +338,8 @@ try {
     warning.setPadding(5, 8, 5, 8);
 
     text(warning, "⚠ ИМЕЮТСЯ ИЗМЕНЕНИЯ", 9, C.warning, true);
-    widget.addSpacer(6);
+
+    widget.addSpacer(5);
   }
 
   // MAIN LESSON
@@ -305,7 +348,7 @@ try {
     const isCurrent = Boolean(current);
 
     let percent = 0;
-    let remaining = 0;
+    let remainingTime = 0;
 
     if (isCurrent) {
       const start = minutes(current.start);
@@ -316,10 +359,16 @@ try {
         Math.min(100, ((now - start) / (end - start)) * 100)
       );
 
-      remaining = Math.max(0, Math.ceil(end - now));
+      remainingTime = Math.max(0, Math.ceil(end - now));
     }
 
-    mainCard(shown, isCurrent, percent, remaining, isSmall);
+    mainCard(
+      shown,
+      isCurrent,
+      percent,
+      remainingTime,
+      isSmall
+    );
 
     // UPCOMING LESSONS
     if (!isSmall) {
@@ -330,17 +379,17 @@ try {
       );
 
       if (upcoming.length) {
-        widget.addSpacer(7);
+        widget.addSpacer(5);
 
-        text(widget, "СЛЕДУЮЩИЕ УРОКИ", 9, C.muted, true);
+        text(widget, "СЛЕДУЮЩИЕ УРОКИ", 8, C.muted, true);
 
-        widget.addSpacer(4);
+        widget.addSpacer(3);
 
         const count = isLarge ? 3 : 2;
 
         for (const lesson of upcoming.slice(0, count)) {
           lessonRow(lesson, !isLarge);
-          widget.addSpacer(4);
+          widget.addSpacer(3);
         }
       }
     }
@@ -349,8 +398,8 @@ try {
     const message = widget.addStack();
     message.layoutVertically();
     message.backgroundColor = new Color(C.panel);
-    message.cornerRadius = 15;
-    message.setPadding(12, 12, 12, 12);
+    message.cornerRadius = 14;
+    message.setPadding(10, 10, 10, 10);
 
     text(
       message,
@@ -360,14 +409,27 @@ try {
       true
     );
 
-    message.addSpacer(4);
+    message.addSpacer(3);
 
     text(
       message,
       lessons.length ? "Хорошего дня!" : "Расписание пустое",
-      15,
+      14,
       C.muted
     );
+  }
+
+  // STATISTICS
+  if (!isSmall) {
+    const completed = lessons.filter(l =>
+      Number.isFinite(minutes(l.end)) &&
+      minutes(l.end) <= now
+    ).length;
+
+    const remaining = Math.max(0, lessons.length - completed);
+
+    widget.addSpacer(5);
+    addStats(lessons.length, completed, remaining);
   }
 
   // LARGE FOOTER
@@ -390,7 +452,7 @@ try {
   }
 
 } catch (error) {
-  text(widget, "CLASS 12D", 12, C.white, true);
+  text(widget, "CLASS 12D", 11, C.white, true);
   widget.addSpacer(8);
 
   text(
