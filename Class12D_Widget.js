@@ -1,4 +1,3 @@
-
 // Class 12D — Scriptable widget
 // Расписание и статус загружаются напрямую из Supabase.
 
@@ -13,7 +12,7 @@ const widget = new ListWidget();
 widget.backgroundColor = new Color("#0B1020");
 widget.setPadding(10, 14, 10, 14);
 widget.url = SITE_URL;
-widget.refreshAfterDate = new Date(Date.now() + 15 * 60 * 1000);
+widget.refreshAfterDate = new Date(Date.now() + 5 * 60 * 1000);
 
 const C = {
   white: "#F7F8FC",
@@ -132,6 +131,16 @@ try {
   const lessons = convertLessons(schedule[dayKey] || []);
 
   const now = nowMinutes();
+
+  const current = lessons.find(l => {
+    const start = minutes(l.start);
+    const end = minutes(l.end);
+    return Number.isFinite(start) &&
+      Number.isFinite(end) &&
+      start <= now &&
+      now < end;
+  });
+
   const next = getNext(lessons, now);
 
   const family = config.widgetFamily;
@@ -169,7 +178,7 @@ try {
 
   widget.addSpacer(5);
 
-  if (!next) {
+  if (!current && !next) {
     addText(
       widget,
       lessons.length ? "УРОКИ ЗАКОНЧИЛИСЬ" : "СЕГОДНЯ НЕТ УРОКОВ",
@@ -189,25 +198,34 @@ try {
     );
 
   } else {
-    // Карточка следующего урока
+    // Во время урока показываем текущий урок, иначе — следующий.
+    const shown = current || next;
+    const isCurrent = Boolean(current);
+
     const card = widget.addStack();
     card.layoutVertically();
     card.backgroundColor = new Color(C.panel);
     card.cornerRadius = 14;
     card.setPadding(7, 9, 7, 9);
     card.borderWidth = 1;
-    card.borderColor = new Color("#514477");
+    card.borderColor = new Color(isCurrent ? C.violet : "#514477");
 
     const tag = card.addStack();
     tag.layoutHorizontally();
     tag.centerAlignContent();
 
-    addText(tag, "СЛЕДУЮЩИЙ УРОК", 8, C.violet, true);
+    addText(
+      tag,
+      isCurrent ? "ИДЁТ СЕЙЧАС" : "СЛЕДУЮЩИЙ УРОК",
+      8,
+      C.violet,
+      true
+    );
 
     card.addSpacer(3);
 
     const title = card.addText(
-      `${next.start} · ${subjectLabel(next)}`
+      `${shown.start} · ${subjectLabel(shown)}`
     );
 
     title.font = Font.boldSystemFont(isSmall ? 13 : 16);
@@ -221,18 +239,77 @@ try {
     meta.layoutHorizontally();
     meta.centerAlignContent();
 
-    addText(meta, roomLabel(next), 9, C.violet, true);
+    addText(meta, roomLabel(shown), 9, C.violet, true);
 
-    if (next.teacher) {
+    if (shown.teacher) {
       meta.addSpacer(5);
       addText(meta, "·", 9, C.dim);
       meta.addSpacer(5);
-      addText(meta, next.teacher, 9, C.muted);
+      addText(meta, shown.teacher, 9, C.muted);
     }
 
+    // Процент прохождения текущего урока
+    if (isCurrent) {
+      const startMin = minutes(current.start);
+      const endMin = minutes(current.end);
+
+      const percent = Math.max(
+        0,
+        Math.min(100, ((now - startMin) / (endMin - startMin)) * 100)
+      );
+
+      card.addSpacer(5);
+
+      const progressHeader = card.addStack();
+      progressHeader.layoutHorizontally();
+      progressHeader.centerAlignContent();
+
+      addText(
+        progressHeader,
+        `${Math.floor(percent)}% урока`,
+        9,
+        C.white,
+        true
+      );
+
+      progressHeader.addSpacer();
+
+      addText(
+        progressHeader,
+        `${current.end} · осталось ${Math.max(0, Math.ceil(endMin - now))} мин.`,
+        8,
+        C.muted
+      );
+
+      card.addSpacer(3);
+
+      // Полоса прогресса
+      const barWidth = isSmall ? 112 : 245;
+      const filledWidth = Math.max(1, barWidth * percent / 100);
+      const restWidth = Math.max(1, barWidth - filledWidth);
+
+      const bar = card.addStack();
+      bar.layoutHorizontally();
+      bar.size = new Size(barWidth, 5);
+      bar.cornerRadius = 3;
+
+      const filled = bar.addStack();
+      filled.size = new Size(filledWidth, 5);
+      filled.backgroundColor = new Color(C.violet);
+      filled.cornerRadius = 3;
+
+      const rest = bar.addStack();
+      rest.size = new Size(restWidth, 5);
+      rest.backgroundColor = new Color(C.line);
+      rest.cornerRadius = 3;
+    }
+
+    // Следующие уроки
     if (!isSmall) {
-      const remaining = lessons.filter(
-        l => minutes(l.start) > minutes(next.start)
+      const remaining = lessons.filter(l =>
+        isCurrent
+          ? minutes(l.start) >= minutes(current.end)
+          : minutes(l.start) > minutes(next.start)
       );
 
       if (remaining.length) {
