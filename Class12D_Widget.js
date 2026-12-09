@@ -1,7 +1,7 @@
 
-// Class 12D — Scriptable widget
-// Black / Monochrome design
-// Расписание и статус загружаются напрямую из Supabase.
+// Class 12D — Scriptable Widget
+// BLACK PRO — redesigned layout
+// Supabase + current lesson + progress + upcoming lessons
 
 const SUPABASE_URL = "https://mcugdqnnxryusaxqfavi.supabase.co";
 const SUPABASE_PUBLIC_KEY = "sb_publishable_vY4gST4pc6IKXOXbAYQhgA_a3Y6VYls";
@@ -12,27 +12,28 @@ const DATA_URL =
 
 const widget = new ListWidget();
 widget.backgroundColor = new Color("#000000");
-widget.setPadding(10, 14, 10, 14);
+widget.setPadding(12, 14, 12, 14);
 widget.url = SITE_URL;
 widget.refreshAfterDate = new Date(Date.now() + 5 * 60 * 1000);
 
 const C = {
   white: "#FFFFFF",
-  muted: "#B8B8B8",
-  dim: "#858585",
-  accent: "#FFFFFF",
+  muted: "#BDBDBD",
+  dim: "#777777",
   panel: "#111111",
-  line: "#353535",
-  pill: "#262626",
+  panel2: "#191919",
+  line: "#383838",
   warning: "#F5B544"
 };
 
-function addText(parent, value, size, color, bold = false) {
+function text(parent, value, size, color, bold = false) {
   const t = parent.addText(String(value ?? ""));
-  t.font = bold ? Font.boldSystemFont(size) : Font.systemFont(size);
+  t.font = bold
+    ? Font.boldSystemFont(size)
+    : Font.systemFont(size);
   t.textColor = new Color(color);
   t.lineLimit = 1;
-  t.minimumScaleFactor = 0.72;
+  t.minimumScaleFactor = 0.65;
   return t;
 }
 
@@ -47,54 +48,8 @@ function nowMinutes() {
   return d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60;
 }
 
-function dateLabel(d) {
-  return d.toLocaleDateString("ru-RU", {
-    weekday: "long", day: "numeric", month: "long"
-  });
-}
-
-function roomLabel(l) {
-  return l.room ? "Каб. " + l.room : "Каб. —";
-}
-
-function subjectLabel(l) {
-  return l.subject || "Урок";
-}
-
-function row(parent, lesson, compact = false) {
-  const r = parent.addStack();
-  r.layoutHorizontally();
-  r.centerAlignContent();
-
-  const time = r.addStack();
-  time.backgroundColor = new Color(C.pill);
-  time.cornerRadius = 8;
-  time.setPadding(4, 6, 4, 6);
-  addText(time, lesson.start, compact ? 9 : 10, C.muted, true);
-
-  r.addSpacer(7);
-
-  const title = r.addText(subjectLabel(lesson));
-  title.font = Font.systemFont(compact ? 10 : 11);
-  title.textColor = new Color(C.white);
-  title.lineLimit = 1;
-  title.minimumScaleFactor = 0.68;
-
-  r.addSpacer(5);
-
-  if (lesson.room) {
-    addText(r, lesson.room, compact ? 9 : 10, C.dim);
-  }
-}
-
-function getNext(lessons, now) {
-  return lessons.find(l => minutes(l.start) > now);
-}
-
-// Формат урока из Apps Script:
-// [period, subject, room, teacher, start, end]
-function convertLessons(rawLessons) {
-  return (rawLessons || []).map(item => ({
+function convertLessons(raw) {
+  return (raw || []).map(item => ({
     period: item[0],
     subject: item[1] || "Урок",
     room: item[2] || "",
@@ -106,11 +61,168 @@ function convertLessons(rawLessons) {
   .sort((a, b) => a.start.localeCompare(b.start));
 }
 
+function dateLabel(d) {
+  return d.toLocaleDateString("ru-RU", {
+    weekday: "long",
+    day: "numeric",
+    month: "long"
+  });
+}
+
+// Карточка текущего / следующего урока
+function mainCard(lesson, isCurrent, percent, remaining, isSmall) {
+  const card = widget.addStack();
+  card.layoutVertically();
+  card.backgroundColor = new Color(C.panel);
+  card.cornerRadius = 17;
+  card.borderWidth = 1;
+  card.borderColor = new Color("#484848");
+  card.setPadding(10, 12, 10, 12);
+  card.spacing = 5;
+
+  // Верхняя строка
+  const top = card.addStack();
+  top.layoutHorizontally();
+  top.centerAlignContent();
+
+  text(
+    top,
+    isCurrent ? "●  ИДЁТ СЕЙЧАС" : "СЛЕДУЮЩИЙ УРОК",
+    9,
+    C.white,
+    true
+  );
+
+  top.addSpacer();
+
+  if (isCurrent) {
+    text(top, Math.floor(percent) + "%", 17, C.white, true);
+  }
+
+  // Название предмета и время
+  const middle = card.addStack();
+  middle.layoutHorizontally();
+  middle.centerAlignContent();
+
+  const subject = middle.addStack();
+  subject.layoutVertically();
+
+  text(
+    subject,
+    lesson.subject,
+    isSmall ? 19 : 23,
+    C.white,
+    true
+  );
+
+  const meta = subject.addStack();
+  meta.layoutHorizontally();
+  meta.centerAlignContent();
+
+  text(
+    meta,
+    lesson.start + " — " + lesson.end,
+    9,
+    C.muted
+  );
+
+  if (lesson.room) {
+    meta.addSpacer(6);
+    text(meta, "·", 9, C.dim);
+    meta.addSpacer(6);
+    text(meta, "Каб. " + lesson.room, 9, C.muted);
+  }
+
+  middle.addSpacer();
+
+  if (isCurrent) {
+    const timeInfo = middle.addStack();
+    timeInfo.layoutVertically();
+    timeInfo.centerAlignContent();
+
+    text(
+      timeInfo,
+      remaining + " мин.",
+      12,
+      C.white,
+      true
+    );
+
+    text(timeInfo, "до конца", 8, C.dim);
+  }
+
+  // Прогресс-бар
+  if (isCurrent) {
+    const barWidth = isSmall ? 105 : 260;
+    const filledWidth = Math.max(
+      1,
+      barWidth * percent / 100
+    );
+
+    const bar = card.addStack();
+    bar.layoutHorizontally();
+    bar.size = new Size(barWidth, 5);
+    bar.cornerRadius = 3;
+
+    const filled = bar.addStack();
+    filled.size = new Size(filledWidth, 5);
+    filled.backgroundColor = new Color(C.white);
+    filled.cornerRadius = 3;
+
+    const rest = bar.addStack();
+    rest.size = new Size(
+      Math.max(1, barWidth - filledWidth),
+      5
+    );
+    rest.backgroundColor = new Color(C.line);
+    rest.cornerRadius = 3;
+  }
+}
+
+// Строка следующего урока
+function lessonRow(lesson, compact) {
+  const row = widget.addStack();
+  row.layoutHorizontally();
+  row.centerAlignContent();
+  row.backgroundColor = new Color(C.panel2);
+  row.cornerRadius = 11;
+  row.setPadding(6, 9, 6, 9);
+
+  const time = row.addStack();
+  time.backgroundColor = new Color("#292929");
+  time.cornerRadius = 8;
+  time.setPadding(4, 7, 4, 7);
+
+  text(time, lesson.start, 10, C.white, true);
+
+  row.addSpacer(9);
+
+  const marker = row.addStack();
+  marker.size = new Size(3, 19);
+  marker.backgroundColor = new Color("#FFFFFF");
+  marker.cornerRadius = 2;
+
+  row.addSpacer(8);
+
+  text(
+    row,
+    lesson.subject,
+    compact ? 11 : 13,
+    C.white,
+    true
+  );
+
+  row.addSpacer();
+
+  if (lesson.room) {
+    text(row, "Каб. " + lesson.room, 9, C.muted);
+  }
+}
+
 try {
   const req = new Request(DATA_URL);
   req.timeoutInterval = 20;
   req.method = "GET";
-
   req.headers = {
     "apikey": SUPABASE_PUBLIC_KEY,
     "Authorization": "Bearer " + SUPABASE_PUBLIC_KEY
@@ -121,224 +233,156 @@ try {
   if (!Array.isArray(result) ||
       !result.length ||
       !result[0].schedule) {
-    throw new Error("Облачное расписание не найдено");
+    throw new Error("Расписание не найдено");
   }
 
-  const rowData = result[0];
-  const schedule = rowData.schedule;
-  const status = rowData.status || "ok";
+  const schedule = result[0].schedule;
+  const status = result[0].status || "ok";
 
-  const dayKey = String(new Date().getDay());
+  const today = new Date();
+  const dayKey = String(today.getDay());
 
   const lessons = convertLessons(schedule[dayKey] || []);
-
   const now = nowMinutes();
 
-  const current = lessons.find(l => {
-    const start = minutes(l.start);
-    const end = minutes(l.end);
-    return Number.isFinite(start) &&
-      Number.isFinite(end) &&
-      start <= now &&
-      now < end;
-  });
+  const current = lessons.find(l =>
+    minutes(l.start) <= now &&
+    now < minutes(l.end)
+  );
 
-  const next = getNext(lessons, now);
+  const next = lessons.find(l => minutes(l.start) > now);
 
   const family = config.widgetFamily;
   const isSmall = family === "small";
   const isLarge = family === "large";
 
-  // Заголовок
+  // HEADER
   const header = widget.addStack();
   header.layoutHorizontally();
   header.centerAlignContent();
 
-  addText(header, "CLASS 12D", 10, C.muted, true);
+  const heading = header.addStack();
+  heading.layoutVertically();
+
+  text(heading, "CLASS 12D", 12, C.white, true);
+  text(
+    heading,
+    dateLabel(today).toUpperCase(),
+    8,
+    C.muted,
+    true
+  );
+
   header.addSpacer();
 
-  addText(header, new Date().toLocaleTimeString("ru-RU", {
-    hour: "2-digit",
-    minute: "2-digit"
-  }), 12, C.white, true);
+  text(
+    header,
+    today.toLocaleTimeString("ru-RU", {
+      hour: "2-digit",
+      minute: "2-digit"
+    }),
+    17,
+    C.white,
+    true
+  );
 
-  widget.addSpacer(3);
+  widget.addSpacer(8);
 
-  addText(widget, dateLabel(new Date()).toUpperCase(), 9, C.muted, true);
-
-  // Предупреждение об изменениях
+  // WARNING
   if (status === "Имеются изменения") {
-    widget.addSpacer(5);
-
     const warning = widget.addStack();
-    warning.backgroundColor = new Color("#3A2A12");
+    warning.backgroundColor = new Color("#302514");
     warning.cornerRadius = 8;
     warning.setPadding(5, 8, 5, 8);
 
-    addText(warning, "ИМЕЮТСЯ ИЗМЕНЕНИЯ", 9, C.warning, true);
+    text(warning, "⚠ ИМЕЮТСЯ ИЗМЕНЕНИЯ", 9, C.warning, true);
+    widget.addSpacer(6);
   }
 
-  widget.addSpacer(5);
-
-  if (!current && !next) {
-    addText(
-      widget,
-      lessons.length ? "УРОКИ ЗАКОНЧИЛИСЬ" : "СЕГОДНЯ НЕТ УРОКОВ",
-      11,
-      C.accent,
-      true
-    );
-
-    widget.addSpacer(4);
-
-    addText(
-      widget,
-      lessons.length ? "Хорошего дня!" : "Расписание пустое",
-      15,
-      C.white,
-      true
-    );
-
-  } else {
-    // Во время урока показываем текущий урок, иначе — следующий.
+  // MAIN LESSON
+  if (current || next) {
     const shown = current || next;
     const isCurrent = Boolean(current);
 
-    const card = widget.addStack();
-    card.layoutVertically();
-    card.backgroundColor = new Color(C.panel);
-    card.cornerRadius = 14;
-    card.setPadding(7, 9, 7, 9);
-    card.borderWidth = 1;
-    card.borderColor = new Color(isCurrent ? C.accent : "#4A4A4A");
+    let percent = 0;
+    let remaining = 0;
 
-    const tag = card.addStack();
-    tag.layoutHorizontally();
-    tag.centerAlignContent();
-
-    addText(
-      tag,
-      isCurrent ? "ИДЁТ СЕЙЧАС" : "СЛЕДУЮЩИЙ УРОК",
-      8,
-      C.accent,
-      true
-    );
-
-    card.addSpacer(3);
-
-    const title = card.addText(
-      `${shown.start} · ${subjectLabel(shown)}`
-    );
-
-    title.font = Font.boldSystemFont(isSmall ? 13 : 16);
-    title.textColor = new Color(C.white);
-    title.lineLimit = 1;
-    title.minimumScaleFactor = 0.68;
-
-    card.addSpacer(2);
-
-    const meta = card.addStack();
-    meta.layoutHorizontally();
-    meta.centerAlignContent();
-
-    addText(meta, roomLabel(shown), 9, C.accent, true);
-
-    if (shown.teacher) {
-      meta.addSpacer(5);
-      addText(meta, "·", 9, C.dim);
-      meta.addSpacer(5);
-      addText(meta, shown.teacher, 9, C.muted);
-    }
-
-    // Процент прохождения текущего урока
     if (isCurrent) {
-      const startMin = minutes(current.start);
-      const endMin = minutes(current.end);
+      const start = minutes(current.start);
+      const end = minutes(current.end);
 
-      const percent = Math.max(
+      percent = Math.max(
         0,
-        Math.min(100, ((now - startMin) / (endMin - startMin)) * 100)
+        Math.min(100, ((now - start) / (end - start)) * 100)
       );
 
-      card.addSpacer(5);
-
-      const progressHeader = card.addStack();
-      progressHeader.layoutHorizontally();
-      progressHeader.centerAlignContent();
-
-      addText(
-        progressHeader,
-        `${Math.floor(percent)}% урока`,
-        9,
-        C.white,
-        true
-      );
-
-      progressHeader.addSpacer();
-
-      addText(
-        progressHeader,
-        `${current.end} · осталось ${Math.max(0, Math.ceil(endMin - now))} мин.`,
-        8,
-        C.muted
-      );
-
-      card.addSpacer(3);
-
-      // Полоса прогресса
-      const barWidth = isSmall ? 112 : 245;
-      const filledWidth = Math.max(1, barWidth * percent / 100);
-      const restWidth = Math.max(1, barWidth - filledWidth);
-
-      const bar = card.addStack();
-      bar.layoutHorizontally();
-      bar.size = new Size(barWidth, 5);
-      bar.cornerRadius = 3;
-
-      const filled = bar.addStack();
-      filled.size = new Size(filledWidth, 5);
-      filled.backgroundColor = new Color(C.accent);
-      filled.cornerRadius = 3;
-
-      const rest = bar.addStack();
-      rest.size = new Size(restWidth, 5);
-      rest.backgroundColor = new Color(C.line);
-      rest.cornerRadius = 3;
+      remaining = Math.max(0, Math.ceil(end - now));
     }
 
-    // Следующие уроки
+    mainCard(shown, isCurrent, percent, remaining, isSmall);
+
+    // UPCOMING LESSONS
     if (!isSmall) {
-      const remaining = lessons.filter(l =>
+      const upcoming = lessons.filter(l =>
         isCurrent
           ? minutes(l.start) >= minutes(current.end)
           : minutes(l.start) > minutes(next.start)
       );
 
-      if (remaining.length) {
-        widget.addSpacer(5);
+      if (upcoming.length) {
+        widget.addSpacer(7);
 
-        const rowsToShow = isLarge ? 4 : 2;
+        text(widget, "СЛЕДУЮЩИЕ УРОКИ", 9, C.muted, true);
 
-        for (const lesson of remaining.slice(0, rowsToShow)) {
-          row(widget, lesson, !isLarge);
-          widget.addSpacer(isLarge ? 4 : 2);
+        widget.addSpacer(4);
+
+        const count = isLarge ? 3 : 2;
+
+        for (const lesson of upcoming.slice(0, count)) {
+          lessonRow(lesson, !isLarge);
+          widget.addSpacer(4);
         }
       }
     }
+
+  } else {
+    const message = widget.addStack();
+    message.layoutVertically();
+    message.backgroundColor = new Color(C.panel);
+    message.cornerRadius = 15;
+    message.setPadding(12, 12, 12, 12);
+
+    text(
+      message,
+      lessons.length ? "УРОКИ ЗАКОНЧИЛИСЬ" : "СЕГОДНЯ НЕТ УРОКОВ",
+      11,
+      C.white,
+      true
+    );
+
+    message.addSpacer(4);
+
+    text(
+      message,
+      lessons.length ? "Хорошего дня!" : "Расписание пустое",
+      15,
+      C.muted
+    );
   }
 
+  // LARGE FOOTER
   if (isLarge) {
     widget.addSpacer();
 
-    const rule = widget.addStack();
-    rule.size = new Size(0, 1);
-    rule.backgroundColor = new Color(C.line);
+    const line = widget.addStack();
+    line.size = new Size(0, 1);
+    line.backgroundColor = new Color(C.line);
 
     widget.addSpacer(5);
 
-    addText(
+    text(
       widget,
-      "НАЖМИ, ЧТОБЫ ОТКРЫТЬ РАСПИСАНИЕ",
+      "CLASS 12D  ·  НАЖМИ, ЧТОБЫ ОТКРЫТЬ РАСПИСАНИЕ",
       8,
       C.dim,
       true
@@ -346,10 +390,10 @@ try {
   }
 
 } catch (error) {
-  addText(widget, "CLASS 12D", 10, C.muted, true);
-  widget.addSpacer(6);
+  text(widget, "CLASS 12D", 12, C.white, true);
+  widget.addSpacer(8);
 
-  addText(
+  text(
     widget,
     "Не удалось загрузить расписание",
     12,
@@ -357,9 +401,9 @@ try {
     true
   );
 
-  widget.addSpacer(3);
+  widget.addSpacer(4);
 
-  addText(
+  text(
     widget,
     "Проверь подключение к Supabase.",
     9,
