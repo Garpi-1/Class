@@ -1,4 +1,6 @@
+
 // Class 12D — Scriptable widget
+// Black / Monochrome design
 // Расписание и статус загружаются напрямую из Supabase.
 
 const SUPABASE_URL = "https://mcugdqnnxryusaxqfavi.supabase.co";
@@ -9,19 +11,19 @@ const DATA_URL =
   SUPABASE_URL + "/rest/v1/class_schedule?select=schedule,status&id=eq.12d";
 
 const widget = new ListWidget();
-widget.backgroundColor = new Color("#0B1020");
+widget.backgroundColor = new Color("#000000");
 widget.setPadding(10, 14, 10, 14);
 widget.url = SITE_URL;
 widget.refreshAfterDate = new Date(Date.now() + 5 * 60 * 1000);
 
 const C = {
-  white: "#F7F8FC",
-  muted: "#A6B0C4",
-  dim: "#77839B",
-  violet: "#B58CFF",
-  panel: "#171A35",
-  line: "#353454",
-  pill: "#252943",
+  white: "#FFFFFF",
+  muted: "#B8B8B8",
+  dim: "#858585",
+  accent: "#FFFFFF",
+  panel: "#111111",
+  line: "#353535",
+  pill: "#262626",
   warning: "#F5B544"
 };
 
@@ -183,7 +185,7 @@ try {
       widget,
       lessons.length ? "УРОКИ ЗАКОНЧИЛИСЬ" : "СЕГОДНЯ НЕТ УРОКОВ",
       11,
-      C.violet,
+      C.accent,
       true
     );
 
@@ -208,7 +210,7 @@ try {
     card.cornerRadius = 14;
     card.setPadding(7, 9, 7, 9);
     card.borderWidth = 1;
-    card.borderColor = new Color(isCurrent ? C.violet : "#514477");
+    card.borderColor = new Color(isCurrent ? C.accent : "#4A4A4A");
 
     const tag = card.addStack();
     tag.layoutHorizontally();
@@ -218,7 +220,7 @@ try {
       tag,
       isCurrent ? "ИДЁТ СЕЙЧАС" : "СЛЕДУЮЩИЙ УРОК",
       8,
-      C.violet,
+      C.accent,
       true
     );
 
@@ -239,7 +241,7 @@ try {
     meta.layoutHorizontally();
     meta.centerAlignContent();
 
-    addText(meta, roomLabel(shown), 9, C.violet, true);
+    addText(meta, roomLabel(shown), 9, C.accent, true);
 
     if (shown.teacher) {
       meta.addSpacer(5);
@@ -295,7 +297,7 @@ try {
 
       const filled = bar.addStack();
       filled.size = new Size(filledWidth, 5);
-      filled.backgroundColor = new Color(C.violet);
+      filled.backgroundColor = new Color(C.accent);
       filled.cornerRadius = 3;
 
       const rest = bar.addStack();
