@@ -1,7 +1,7 @@
 
 // Class 12D — BLACK PRO COMPACT
-// Optimized for iPhone Medium widget
-// Supabase + current lesson + progress + upcoming + statistics
+// No statistics — current lesson + upcoming lessons
+// Supabase + progress bar + status warning
 
 const SUPABASE_URL = "https://mcugdqnnxryusaxqfavi.supabase.co";
 const SUPABASE_PUBLIC_KEY = "sb_publishable_vY4gST4pc6IKXOXbAYQhgA_a3Y6VYls";
@@ -177,49 +177,6 @@ function lessonRow(lesson) {
   }
 }
 
-// Compact statistics strip
-function addStats(total, completed, remaining) {
-  const panel = widget.addStack();
-  panel.layoutHorizontally();
-  panel.backgroundColor = new Color("#111111");
-  panel.cornerRadius = 9;
-  panel.borderWidth = 1;
-  panel.borderColor = new Color("#303030");
-  panel.setPadding(4, 6, 4, 6);
-
-  function metric(label, value) {
-    const col = panel.addStack();
-    col.layoutVertically();
-    col.centerAlignContent();
-
-    text(col, label, 6, C.dim, true);
-    col.addSpacer(1);
-    text(col, value, 12, C.white, true);
-  }
-
-  metric("СЕГОДНЯ", total);
-
-  panel.addSpacer();
-
-  const divider1 = panel.addStack();
-  divider1.size = new Size(1, 19);
-  divider1.backgroundColor = new Color(C.line);
-
-  panel.addSpacer();
-
-  metric("ПРОЙДЕНО", completed);
-
-  panel.addSpacer();
-
-  const divider2 = panel.addStack();
-  divider2.size = new Size(1, 19);
-  divider2.backgroundColor = new Color(C.line);
-
-  panel.addSpacer();
-
-  metric("ОСТАЛОСЬ", remaining);
-}
-
 try {
   const req = new Request(DATA_URL);
   req.timeoutInterval = 20;
@@ -257,7 +214,7 @@ try {
   const isSmall = family === "small";
   const isLarge = family === "large";
 
-  // HEADER: one line
+  // HEADER
   const header = widget.addStack();
   header.layoutHorizontally();
   header.centerAlignContent();
@@ -386,19 +343,6 @@ try {
       12,
       C.muted
     );
-  }
-
-  // STATISTICS
-  if (!isSmall) {
-    const completed = lessons.filter(l =>
-      Number.isFinite(minutes(l.end)) &&
-      minutes(l.end) <= now
-    ).length;
-
-    const remaining = Math.max(0, lessons.length - completed);
-
-    widget.addSpacer(3);
-    addStats(lessons.length, completed, remaining);
   }
 
   // LARGE FOOTER
