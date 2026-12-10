@@ -82,7 +82,11 @@ function convertLessons(raw) {
 }
 
 // CURRENT / NEXT LESSON CARD
-function mainCard(lesson, isCurrent, percent, remaining) {
+// Accepts one lesson or several lessons happening at the same time.
+function mainCard(lessonGroup, isCurrent, percent, remaining) {
+  const group = Array.isArray(lessonGroup) ? lessonGroup : [lessonGroup];
+  const first = group[0];
+
   const card = widget.addStack();
   card.layoutVertically();
   card.backgroundColor = new Color(C.panel);
@@ -110,29 +114,60 @@ function mainCard(lesson, isCurrent, percent, remaining) {
     text(top, Math.floor(percent) + "%", 13, C.white, true);
   }
 
-  const middle = card.addStack();
-  middle.layoutHorizontally();
-  middle.centerAlignContent();
+  if (group.length === 1) {
+    const middle = card.addStack();
+    middle.layoutHorizontally();
+    middle.centerAlignContent();
 
-  text(middle, lesson.subject, 18, C.white, true);
+    text(middle, first.subject, 18, C.white, true);
 
-  middle.addSpacer();
+    middle.addSpacer();
 
-  if (isCurrent) {
-    text(middle, remaining + " мин. до конца", 9, C.muted, true);
-  }
+    if (isCurrent) {
+      text(middle, remaining + " мин. до конца", 9, C.muted, true);
+    }
 
-  const meta = card.addStack();
-  meta.layoutHorizontally();
-  meta.centerAlignContent();
+    const meta = card.addStack();
+    meta.layoutHorizontally();
+    meta.centerAlignContent();
 
-  text(meta, lesson.start + " — " + lesson.end, 8, C.muted);
+    text(meta, first.start + " — " + first.end, 8, C.muted);
 
-  if (lesson.room) {
-    meta.addSpacer(5);
-    text(meta, "·", 8, C.dim);
-    meta.addSpacer(5);
-    text(meta, "Каб. " + lesson.room, 8, C.muted);
+    if (first.room) {
+      meta.addSpacer(5);
+      text(meta, "·", 8, C.dim);
+      meta.addSpacer(5);
+      text(meta, "Каб. " + first.room, 8, C.muted);
+    }
+  } else {
+    // Simultaneous lessons: show each subject and its own room.
+    for (const lesson of group) {
+      const lessonLine = card.addStack();
+      lessonLine.layoutHorizontally();
+      lessonLine.centerAlignContent();
+
+      text(lessonLine, lesson.subject, 14, C.white, true);
+
+      lessonLine.addSpacer();
+
+      if (lesson.room) {
+        text(lessonLine, "Каб. " + lesson.room, 8, C.muted);
+      }
+    }
+
+    const meta = card.addStack();
+    meta.layoutHorizontally();
+    meta.centerAlignContent();
+
+    text(meta, first.start + " — " + first.end, 8, C.muted);
+
+    meta.addSpacer();
+
+    if (isCurrent) {
+      text(meta, remaining + " мин. до конца", 9, C.muted, true);
+    } else {
+      text(meta, group.length + " урока одновременно", 8, C.muted);
+    }
   }
 
   if (isCurrent) {
@@ -250,12 +285,27 @@ try {
   const lessons = convertLessons(schedule[dayKey] || []);
   const now = nowMinutes();
 
-  const current = lessons.find(l =>
+  // Показываем все уроки, которые идут прямо сейчас.
+  // Это поддерживает как полностью совпадающие, так и частично пересекающиеся интервалы.
+  const currentLessons = lessons.filter(l =>
     minutes(l.start) <= now &&
     now < minutes(l.end)
   );
 
-  const next = lessons.find(l => minutes(l.start) > now);
+  // Если сейчас нет урока, собираем все уроки с самым ранним будущим временем начала.
+  const nextStart = lessons
+    .filter(l => minutes(l.start) > now)
+    .reduce((earliest, l) => {
+      const start = minutes(l.start);
+      return earliest === null || start < earliest ? start : earliest;
+    }, null);
+
+  const nextLessons = nextStart === null
+    ? []
+    : lessons.filter(l => minutes(l.start) === nextStart);
+
+  const current = currentLessons[0] || null;
+  const next = nextLessons[0] || null;
 
   const family = config.widgetFamily;
   const isSmall = family === "small";
@@ -310,15 +360,17 @@ try {
 
   // MAIN LESSON
   if (current || next) {
-    const shown = current || next;
+    const shown = current ? currentLessons : nextLessons;
     const isCurrent = Boolean(current);
 
     let percent = 0;
     let remainingTime = 0;
 
     if (isCurrent) {
-      const start = minutes(current.start);
-      const end = minutes(current.end);
+      // Для пересекающихся уроков используем общий интервал:
+      // начало — самое раннее, конец — самое позднее.
+      const start = Math.min(...currentLessons.map(l => minutes(l.start)));
+      const end = Math.max(...currentLessons.map(l => minutes(l.end)));
 
       percent = Math.max(
         0,
@@ -332,9 +384,13 @@ try {
 
     // UPCOMING LESSONS
     if (!isSmall) {
+      const currentGroupEnd = isCurrent
+        ? Math.max(...currentLessons.map(l => minutes(l.end)))
+        : null;
+
       const upcoming = lessons.filter(l =>
         isCurrent
-          ? minutes(l.start) >= minutes(current.end)
+          ? minutes(l.start) >= currentGroupEnd
           : minutes(l.start) > minutes(next.start)
       );
 
