@@ -1,15 +1,36 @@
-
 // CLASS 12D — BLACK PRO COMPACT
 // VERSION: NO-STATS-2026
 // Current lesson + upcoming lessons
-// Supabase + progress bar + status warning
+// Supabase weekly archive + progress bar + status warning
 
 const SUPABASE_URL = "https://mcugdqnnxryusaxqfavi.supabase.co";
 const SUPABASE_PUBLIC_KEY = "sb_publishable_vY4gST4pc6IKXOXbAYQhgA_a3Y6VYls";
 const SITE_URL = "https://garpi-1.github.io/Class/";
 
-const DATA_URL =
+const LEGACY_DATA_URL =
   SUPABASE_URL + "/rest/v1/class_schedule?select=schedule,status&id=eq.12d";
+
+function localDateKey(date) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+function mondayDateKey(date) {
+  const monday = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  const day = monday.getDay();
+  monday.setDate(monday.getDate() + (day === 0 ? -6 : 1 - day));
+  return localDateKey(monday);
+}
+
+const WEEK_START = mondayDateKey(new Date());
+
+const WEEK_DATA_URL =
+  SUPABASE_URL +
+  "/rest/v1/class_schedule_weeks?select=schedule,status&week_start=eq." +
+  encodeURIComponent(WEEK_START) +
+  "&limit=1";
 
 const widget = new ListWidget();
 widget.backgroundColor = new Color("#000000");
@@ -175,25 +196,53 @@ function lessonRow(lesson) {
 }
 
 try {
-  const req = new Request(DATA_URL);
-  req.timeoutInterval = 20;
-  req.method = "GET";
-
-  req.headers = {
+  const headers = {
     "apikey": SUPABASE_PUBLIC_KEY,
-    "Authorization": "Bearer " + SUPABASE_PUBLIC_KEY
+    "Authorization": "Bearer " + SUPABASE_PUBLIC_KEY,
+    "Cache-Control": "no-cache",
+    "Pragma": "no-cache"
   };
 
-  const result = await req.loadJSON();
+  // Сначала загружаем архив текущей недели.
+  let rowData = null;
 
-  if (!Array.isArray(result) ||
-      !result.length ||
-      !result[0].schedule) {
-    throw new Error("Расписание не найдено");
+  const weekReq = new Request(WEEK_DATA_URL);
+  weekReq.timeoutInterval = 20;
+  weekReq.method = "GET";
+  weekReq.headers = headers;
+
+  const weekResult = await weekReq.loadJSON();
+
+  if (
+    Array.isArray(weekResult) &&
+    weekResult.length &&
+    weekResult[0].schedule
+  ) {
+    rowData = weekResult[0];
+  } else {
+    // Резервный источник — старая таблица.
+    const legacyReq = new Request(LEGACY_DATA_URL);
+    legacyReq.timeoutInterval = 20;
+    legacyReq.method = "GET";
+    legacyReq.headers = headers;
+
+    const legacyResult = await legacyReq.loadJSON();
+
+    if (
+      Array.isArray(legacyResult) &&
+      legacyResult.length &&
+      legacyResult[0].schedule
+    ) {
+      rowData = legacyResult[0];
+    }
   }
 
-  const schedule = result[0].schedule;
-  const status = result[0].status || "ok";
+  if (!rowData || !rowData.schedule) {
+    throw new Error("Расписание текущей недели не найдено");
+  }
+
+  const schedule = rowData.schedule;
+  const status = rowData.status || "ok";
 
   const today = new Date();
   const dayKey = String(today.getDay());
@@ -378,7 +427,7 @@ try {
 
   text(
     widget,
-    "Проверь подключение к Supabase.",
+    "Проверь Supabase и архив недели " + WEEK_START,
     8,
     C.muted
   );
